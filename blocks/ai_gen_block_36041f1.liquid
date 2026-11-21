@@ -1,0 +1,99 @@
+{% doc %}
+  @prompt
+    Create a compact collection-navigation text row to replace the oversized Collection links: Text section at the top of Shop Hot Lava’s homepage in the Ritual theme. Match the theme’s existing typography and colors, but make the links approximately 40% smaller than the current collection-link text. Provide an adjustable font-size control for desktop and mobile, adjustable link spacing, and minimal vertical padding. Show content-width clickable text links horizontally, wrapping neatly on small screens without a dropdown. Include ten editable collection pickers and editable labels, in this exact order: All (collection ID 90551619, handle all), Bottoms (522607689957), Dresses (260891934916), Tops (155778819), Accessories (155779843), Swim (160364691492), Size inclusive (522684596453), Unisex (522684629221), Outerwear (156270339), Shoes (155779203). Keep the design simple, accessible, and consistent with the store. This is a replacement homepage block, not an additional duplicate row or a global header change. Do not alter the dedicated Bottoms or Accessories collection layouts or any existing menu data.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+{% style %}
+  .ai-collection-nav-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: {{ block.settings.vertical_padding }}px 0;
+    color: {{ settings.color_palette.foreground }};
+    font-family: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+  }
+  .ai-collection-nav__list-{{ ai_gen_id }} {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    column-gap: {{ block.settings.link_spacing }}px;
+    row-gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ai-collection-nav__link-{{ ai_gen_id }} {
+    display: inline-block;
+    color: inherit;
+    font-size: {{ block.settings.desktop_font_size }}px;
+    line-height: 1.35;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .ai-collection-nav__link-{{ ai_gen_id }}:hover { text-decoration-thickness: 2px; }
+  .ai-collection-nav__link-{{ ai_gen_id }}:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  @media screen and (max-width: 749px) {
+    .ai-collection-nav-{{ ai_gen_id }} { width: 100%; }
+    .ai-collection-nav__link-{{ ai_gen_id }} { font-size: {{ block.settings.mobile_font_size }}px; }
+  }
+{% endstyle %}
+<nav class="ai-collection-nav-{{ ai_gen_id }}" aria-label="Shop collections" style="width: {{ block.settings.desktop_width_percent }}%;" {{ block.shopify_attributes }}>
+  <ul class="ai-collection-nav__list-{{ ai_gen_id }}">
+    {% for i in (1..10) %}
+      {% liquid
+        assign label_key = 'label_' | append: i
+        assign collection_key = 'collection_' | append: i
+        assign label = block.settings[label_key]
+        assign selected_collection = block.settings[collection_key]
+        assign fallback_handles = 'all,bottoms,dresses,tops,accessories,swim,size-inclusive,unisex,outerwear,shoes' | split: ','
+        assign fallback_handle = fallback_handles[forloop.index0]
+        assign nav_collection = selected_collection
+        if nav_collection == blank
+          assign nav_collection = collections[fallback_handle]
+        endif
+      %}
+      {% if label != blank and nav_collection != blank %}
+        <li><a class="ai-collection-nav__link-{{ ai_gen_id }}" href="{{ nav_collection.url }}">{{ label | escape }}</a></li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+</nav>
+{% schema %}
+{
+  "name": "Compact collection links",
+  "settings": [
+    { "type": "range", "id": "desktop_width_percent", "label": "Desktop width", "min": 50, "max": 100, "step": 5, "unit": "%", "default": 100 },
+    { "type": "range", "id": "desktop_font_size", "label": "Desktop font size", "min": 8, "max": 24, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "mobile_font_size", "label": "Mobile font size", "min": 8, "max": 20, "step": 1, "unit": "px", "default": 11 },
+    { "type": "range", "id": "link_spacing", "label": "Link spacing", "min": 4, "max": 40, "step": 2, "unit": "px", "default": 16 },
+    { "type": "range", "id": "vertical_padding", "label": "Vertical padding", "min": 0, "max": 24, "step": 2, "unit": "px", "default": 4 },
+    { "type": "header", "content": "Collection links" },
+    { "type": "collection", "id": "collection_1", "label": "Collection 1 — All" },
+    { "type": "text", "id": "label_1", "label": "Label 1", "default": "All" },
+    { "type": "collection", "id": "collection_2", "label": "Collection 2 — Bottoms" },
+    { "type": "text", "id": "label_2", "label": "Label 2", "default": "Bottoms" },
+    { "type": "collection", "id": "collection_3", "label": "Collection 3 — Dresses" },
+    { "type": "text", "id": "label_3", "label": "Label 3", "default": "Dresses" },
+    { "type": "collection", "id": "collection_4", "label": "Collection 4 — Tops" },
+    { "type": "text", "id": "label_4", "label": "Label 4", "default": "Tops" },
+    { "type": "collection", "id": "collection_5", "label": "Collection 5 — Accessories" },
+    { "type": "text", "id": "label_5", "label": "Label 5", "default": "Accessories" },
+    { "type": "collection", "id": "collection_6", "label": "Collection 6 — Swim" },
+    { "type": "text", "id": "label_6", "label": "Label 6", "default": "Swim" },
+    { "type": "collection", "id": "collection_7", "label": "Collection 7 — Size inclusive" },
+    { "type": "text", "id": "label_7", "label": "Label 7", "default": "Size inclusive" },
+    { "type": "collection", "id": "collection_8", "label": "Collection 8 — Unisex" },
+    { "type": "text", "id": "label_8", "label": "Label 8", "default": "Unisex" },
+    { "type": "collection", "id": "collection_9", "label": "Collection 9 — Outerwear" },
+    { "type": "text", "id": "label_9", "label": "Label 9", "default": "Outerwear" },
+    { "type": "collection", "id": "collection_10", "label": "Collection 10 — Shoes" },
+    { "type": "text", "id": "label_10", "label": "Label 10", "default": "Shoes" }
+  ],
+  "presets": [{ "name": "Compact collection links" }],
+  "tag": null,
+  "class": "compact-collection-links"
+}
+{% endschema %}

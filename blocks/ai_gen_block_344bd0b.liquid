@@ -1,0 +1,246 @@
+{% doc %}
+  @prompt
+    Create a compact accessory-category navigation block for Shop Hot Lava’s Accessories collection page, matching the existing Ritual theme. Display six editable category links in this exact order: Socks & Tights, Hats, Jewelry, Electronics, Fun Stuff, Bags. Do not include an All link; preserve the existing full Accessories product grid as the default page content. Place navigation above that grid. Use collection pickers for every destination, with separately editable labels, and do not replace the global header menu. Verified collections: Socks & Tights gid://shopify/Collection/524986024165; Hats gid://shopify/Collection/524985434341; Jewelry gid://shopify/Collection/524669812965; Electronics gid://shopify/Collection/524985172197; Fun Stuff gid://shopify/Collection/524985041125. Bags has two existing collections, gid://shopify/Collection/524985303269 and gid://shopify/Collection/524668698853: leave its collection picker unset so the merchant can choose the intended one, do not invent a destination. Keep links easy to tap on mobile with wrapping rather than overflowing. Scope display to Accessories collection gid://shopify/Collection/155779843 so other collection pages are not changed. Keep the existing product grid and filtering untouched.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+{% if collection and collection.id == 155779843 %}
+  {% style %}
+    .ai-accessory-nav-{{ ai_gen_id }} {
+      display: block;
+      width: {{ block.settings.desktop_width_percent }}%;
+      max-width: 100%;
+      margin: 0 auto 1.25rem;
+      color: {{ block.settings.text_color }};
+      font-family: inherit;
+    }
+
+    .ai-accessory-nav-{{ ai_gen_id }}__list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .ai-accessory-nav-{{ ai_gen_id }}__item {
+      max-width: 100%;
+    }
+
+    .ai-accessory-nav-{{ ai_gen_id }}__link,
+    .ai-accessory-nav-{{ ai_gen_id }}__label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0.55rem 0.9rem;
+      border: 1px solid {{ block.settings.border_color }};
+      border-radius: {{ block.settings.corner_radius }}px;
+      color: {{ block.settings.text_color }};
+      background: {{ block.settings.background_color }};
+      font-size: 0.875rem;
+      line-height: 1.25;
+      text-align: center;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+
+    .ai-accessory-nav-{{ ai_gen_id }}__link:hover {
+      background: {{ block.settings.hover_background_color }};
+    }
+
+    .ai-accessory-nav-{{ ai_gen_id }}__link:focus-visible {
+      outline: 2px solid {{ block.settings.text_color }};
+      outline-offset: 2px;
+    }
+
+    @media screen and (max-width: 749px) {
+      .ai-accessory-nav-{{ ai_gen_id }} {
+        width: 100%;
+      }
+
+      .ai-accessory-nav-{{ ai_gen_id }}__list {
+        gap: 0.4rem;
+      }
+
+      .ai-accessory-nav-{{ ai_gen_id }}__link,
+      .ai-accessory-nav-{{ ai_gen_id }}__label {
+        padding: 0.55rem 0.7rem;
+      }
+    }
+  {% endstyle %}
+
+  <nav class="ai-accessory-nav-{{ ai_gen_id }}" aria-label="Accessory categories" {{ block.shopify_attributes }}>
+    <ul class="ai-accessory-nav-{{ ai_gen_id }}__list">
+      {% for i in (1..6) %}
+        {% liquid
+          assign label_key = 'category_' | append: i | append: '_label'
+          assign collection_key = 'category_' | append: i | append: '_collection'
+          assign category_label = block.settings[label_key]
+          assign category_collection = block.settings[collection_key]
+        %}
+        <li class="ai-accessory-nav-{{ ai_gen_id }}__item">
+          {% if category_collection != blank %}
+            <a class="ai-accessory-nav-{{ ai_gen_id }}__link" href="{{ category_collection.url }}">{{ category_label | escape }}</a>
+          {% else %}
+            <span class="ai-accessory-nav-{{ ai_gen_id }}__label">{{ category_label | escape }}</span>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </nav>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Accessory categories",
+  "settings": [
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "header",
+      "content": "Socks & tights"
+    },
+    {
+      "type": "text",
+      "id": "category_1_label",
+      "label": "Label",
+      "default": "Socks & Tights"
+    },
+    {
+      "type": "collection",
+      "id": "category_1_collection",
+      "label": "Destination"
+    },
+    {
+      "type": "header",
+      "content": "Hats"
+    },
+    {
+      "type": "text",
+      "id": "category_2_label",
+      "label": "Label",
+      "default": "Hats"
+    },
+    {
+      "type": "collection",
+      "id": "category_2_collection",
+      "label": "Destination"
+    },
+    {
+      "type": "header",
+      "content": "Jewelry"
+    },
+    {
+      "type": "text",
+      "id": "category_3_label",
+      "label": "Label",
+      "default": "Jewelry"
+    },
+    {
+      "type": "collection",
+      "id": "category_3_collection",
+      "label": "Destination"
+    },
+    {
+      "type": "header",
+      "content": "Electronics"
+    },
+    {
+      "type": "text",
+      "id": "category_4_label",
+      "label": "Label",
+      "default": "Electronics"
+    },
+    {
+      "type": "collection",
+      "id": "category_4_collection",
+      "label": "Destination"
+    },
+    {
+      "type": "header",
+      "content": "Fun stuff"
+    },
+    {
+      "type": "text",
+      "id": "category_5_label",
+      "label": "Label",
+      "default": "Fun Stuff"
+    },
+    {
+      "type": "collection",
+      "id": "category_5_collection",
+      "label": "Destination"
+    },
+    {
+      "type": "header",
+      "content": "Bags"
+    },
+    {
+      "type": "text",
+      "id": "category_6_label",
+      "label": "Label",
+      "default": "Bags"
+    },
+    {
+      "type": "collection",
+      "id": "category_6_collection",
+      "label": "Destination"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "hover_background_color",
+      "label": "Hover background",
+      "default": "#E1E1E1"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Accessory categories"
+    }
+  ],
+  "tag": null,
+  "class": "accessory-category-navigation"
+}
+{% endschema %}
