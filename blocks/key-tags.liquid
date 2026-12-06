@@ -1,0 +1,122 @@
+{% style %}
+  .key-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: var(--key-tags-gap, 48px);
+    inline-size: 100%;
+  }
+  @media screen and (max-width: 749px) {
+    .key-tags {
+      gap: calc(var(--key-tags-gap, 48px) / 2);
+    }
+    .key-tags .key-tag {
+      inline-size: var(--key-tags-width-mobile, 100px);
+    }
+  }
+  .key-tag {
+    display: block;
+    inline-size: var(--key-tags-width, 180px);
+    margin-block-start: var(--key-tag-drop, 0px);
+    transform: rotate(var(--key-tag-tilt, 0deg));
+    transform-origin: 50% 0;
+    color: inherit;
+    text-decoration: none;
+    filter: drop-shadow(4px 10px 10px rgb(0 0 0 / 0.35));
+    transition: transform 0.25s ease;
+  }
+  .key-tag:hover,
+  .key-tag:focus-visible {
+    transform: rotate(0deg) translateY(-8px);
+  }
+  .key-tag:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 6px;
+  }
+  .key-tag__image {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+  .key-tag__fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .key-tag__ring {
+    inline-size: 34%;
+    aspect-ratio: 1;
+    border: 4px solid #c9c2b8;
+    border-radius: 50%;
+    margin-block-end: -16%;
+    position: relative;
+    z-index: 1;
+  }
+  .key-tag__plate {
+    inline-size: 100%;
+    aspect-ratio: 13 / 23;
+    background: var(--key-tag-color, #c81e2a);
+    clip-path: polygon(18% 0, 82% 0, 100% 14%, 100% 86%, 82% 100%, 18% 100%, 0 86%, 0 14%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .key-tag__hole {
+    position: absolute;
+    inset-block-start: 6%;
+    inline-size: 11%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #2b0808;
+  }
+  .key-tag__label {
+    font-size: clamp(1.1rem, 2.4vw, 2rem);
+    font-weight: 700;
+    color: #fff4e6;
+    text-align: center;
+    padding-inline: 8%;
+    overflow-wrap: anywhere;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .key-tag { transition: none; }
+    .key-tag:hover, .key-tag:focus-visible { transform: rotate(var(--key-tag-tilt, 0deg)); }
+  }
+{% endstyle %}
+{% doc %}
+  A row of hanging motel key tags used as homepage navigation.
+  Each tag is a nested key-tag block with its own image, label and link.
+{% enddoc %}
+<div
+  class="key-tags"
+  style="--key-tags-width: {{ block.settings.tag_width }}px; --key-tags-width-mobile: {{ block.settings.tag_width_mobile }}px; --key-tags-gap: {{ block.settings.gap }}px;"
+  {{ block.shopify_attributes }}
+>
+  {% content_for 'blocks' %}
+</div>
+
+
+{% schema %}
+{
+  "name": "Key tags",
+  "blocks": [{ "type": "_key-tag" }],
+  "settings": [
+    { "type": "range", "id": "tag_width", "label": "Tag width", "min": 80, "max": 320, "step": 10, "unit": "px", "default": 170 },
+    { "type": "range", "id": "tag_width_mobile", "label": "Tag width on mobile", "min": 60, "max": 200, "step": 5, "unit": "px", "default": 95 },
+    { "type": "range", "id": "gap", "label": "Space between tags", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 56 }
+  ],
+  "presets": [
+    {
+      "name": "Key tags",
+      "blocks": {
+        "tag_1": { "type": "_key-tag", "settings": { "label": "Shop", "tilt": -8, "fallback_color": "#C81E2A" } },
+        "tag_2": { "type": "_key-tag", "settings": { "label": "Drops", "tilt": 3, "drop": 18, "fallback_color": "#F48BB0" } },
+        "tag_3": { "type": "_key-tag", "settings": { "label": "About", "tilt": -4, "fallback_color": "#D4BA3C" } }
+      },
+      "block_order": ["tag_1", "tag_2", "tag_3"]
+    }
+  ]
+}
+{% endschema %}

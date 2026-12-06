@@ -1,0 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=Anton&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,100..900;1,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fontdiner+Swanky&display=swap');
+
+/* Headings - Anton */
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6,
+.h4 span, 
+.collection-card .text-block p {
+  font-family: 'Anton', sans-serif !important;
+  text-transform: uppercase;
+  letter-spacing: .2rem !important;
+}
+
+/* Body text - Libre Franklin */
+body, p, a, li, span, input, button {
+  font-family: 'Libre Franklin', 'Helvetica', sans-serif !important;
+}
+/* 
+.collection-card .text-block {
+  background: #D94383;
+  padding: 0 4px;
+} */
+
+.marquee__wrapper h1 a,
+.marquee__wrapper p {
+    font-family: 'Fontdiner Swanky', serif !important;
+    /* text-transform: uppercase; */
+    /* color: #370707; */
+}
+
+.social-icons__wrapper {
+  justify-content: flex-start;
+}
+
