@@ -1,0 +1,377 @@
+{% comment %}
+  sections/tabbed-collection-carousel.liquid
+  Tabbed Collection Carousel with Rich Text Heading, Badges, and Variant Count
+{% endcomment %}
+
+<section class="tcc-section" id="tcc-{{ section.id }}" style="padding-top: {{ section.settings.padding_top }}px; padding-bottom: {{ section.settings.padding_bottom }}px;">
+  <div class="tcc-container">
+    {%- if section.settings.heading != blank -%}
+      <div class="tcc-heading">{{ section.settings.heading }}</div>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <!-- Tabs Navigation -->
+      <div class="tcc-tabs" role="tablist">
+        {%- for block in section.blocks -%}
+          {%- assign tab_collection = collections[block.settings.collection] -%}
+          {%- assign tab_label = block.settings.tab_label | default: tab_collection.title | default: 'Collection' -%}
+          <button
+            type="button"
+            class="tcc-tab-btn{% if forloop.first %} is-active{% endif %}"
+            role="tab"
+            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+            aria-controls="tcc-panel-{{ block.id }}"
+            data-tcc-tab="{{ block.id }}"
+            {{ block.shopify_attributes }}
+          >
+            {{ tab_label | escape }}
+          </button>
+        {%- endfor -%}
+      </div>
+
+      <!-- Tab Panels (Carousels) -->
+      <div class="tcc-panels">
+        {%- for block in section.blocks -%}
+          {%- assign tab_collection = collections[block.settings.collection] -%}
+          <div
+            id="tcc-panel-{{ block.id }}"
+            class="tcc-panel{% if forloop.first %} is-active{% endif %}"
+            role="tabpanel"
+            data-tcc-panel="{{ block.id }}"
+          >
+            <div class="tcc-carousel">
+              {%- if tab_collection != blank and tab_collection.products_count > 0 -%}
+                {%- for product in tab_collection.products limit: section.settings.products_limit -%}
+                  <article class="tcc-card">
+                    <div class="tcc-media-wrap">
+                      <a href="{{ product.url }}" class="tcc-media-link" aria-label="{{ product.title | escape }}">
+                        {%- if product.featured_image != blank -%}
+                          {{
+                            product.featured_image
+                            | image_url: width: 700
+                            | image_tag:
+                              loading: 'lazy',
+                              class: 'tcc-image',
+                              alt: product.featured_image.alt | default: product.title
+                          }}
+                        {%- else -%}
+                          {{ 'product-1' | placeholder_svg_tag: 'tcc-image tcc-placeholder' }}
+                        {%- endif -%}
+                      </a>
+
+                      <!-- Pill Badges (driven by product tags: e.g. "badge:NEW" or "badge:TRENDING") -->
+                      <div class="tcc-badges">
+                        {%- for tag in product.tags -%}
+                          {%- assign tag_lower = tag | downcase -%}
+                          {%- if tag_lower contains 'badge:' -%}
+                            {%- assign badge_text = tag | split: ':' | last | strip -%}
+                            <span class="tcc-badge tcc-badge--{{ badge_text | handleize }}">
+                              {{ badge_text | escape }}
+                            </span>
+                          {%- endif -%}
+                        {%- endfor -%}
+                      </div>
+                    </div>
+
+                    <!-- Product Info -->
+                    <div class="tcc-info">
+                      <a href="{{ product.url }}" class="tcc-title">{{ product.title | escape }}</a>
+
+                      {%- if section.settings.show_variant_count and product.variants.size > 1 -%}
+                        <p class="tcc-variant-count">
+                          {{ product.variants.size }} {{ section.settings.variant_label | default: 'Colours' | escape }}
+                        </p>
+                      {%- endif -%}
+
+                      <p class="tcc-price">{{ product.price | money }}</p>
+                    </div>
+                  </article>
+                {%- endfor -%}
+              {%- else -%}
+                {%- for i in (1..4) -%}
+                  <article class="tcc-card">
+                    <div class="tcc-media-wrap">
+                      {{ 'product-' | append: i | placeholder_svg_tag: 'tcc-image tcc-placeholder' }}
+                    </div>
+                    <div class="tcc-info">
+                      <span class="tcc-title">Sample Product {{ i }}</span>
+                      <p class="tcc-price">£19.99</p>
+                    </div>
+                  </article>
+                {%- endfor -%}
+              {%- endif -%}
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+<style>
+  #tcc-{{ section.id }} .tcc-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  #tcc-{{ section.id }} .tcc-heading {
+    text-align: left;
+    margin: 0 0 18px;
+  }
+
+  #tcc-{{ section.id }} .tcc-heading > * {
+    margin: 0;
+  }
+
+  #tcc-{{ section.id }} .tcc-tabs {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-bottom: 28px;
+  }
+
+  #tcc-{{ section.id }} .tcc-tab-btn {
+    background: none;
+    border: none;
+    padding: 4px 2px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #9e9e9e;
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+
+  #tcc-{{ section.id }} .tcc-tab-btn.is-active,
+  #tcc-{{ section.id }} .tcc-tab-btn:hover {
+    color: #000000;
+  }
+
+  #tcc-{{ section.id }} .tcc-panel {
+    display: none;
+  }
+
+  #tcc-{{ section.id }} .tcc-panel.is-active {
+    display: block;
+  }
+
+  #tcc-{{ section.id }} .tcc-carousel {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 8px;
+  }
+
+  #tcc-{{ section.id }} .tcc-carousel::-webkit-scrollbar {
+    display: none;
+  }
+
+  #tcc-{{ section.id }} .tcc-card {
+    flex: 0 0 52%;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+  }
+
+  @media (min-width: 750px) {
+    #tcc-{{ section.id }} .tcc-carousel {
+      gap: 16px;
+    }
+
+    #tcc-{{ section.id }} .tcc-card {
+      flex: 0 0 calc(25% - 12px);
+    }
+  }
+
+  #tcc-{{ section.id }} .tcc-media-wrap {
+    position: relative;
+    border-radius: 0;
+    overflow: hidden;
+    background: #f5f5f5;
+    aspect-ratio: 4 / 5;
+  }
+
+  #tcc-{{ section.id }} .tcc-media-link {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  #tcc-{{ section.id }} .tcc-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #tcc-{{ section.id }} .tcc-badges {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  #tcc-{{ section.id }} .tcc-badge {
+    background: #111111;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  #tcc-{{ section.id }} .tcc-badge--new {
+    background: #f0238a;
+  }
+
+  #tcc-{{ section.id }} .tcc-badge--trending {
+    background: #5c5b9e;
+  }
+
+  #tcc-{{ section.id }} .tcc-info {
+    padding-top: 12px;
+  }
+
+  #tcc-{{ section.id }} .tcc-title {
+    display: block;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #000000;
+    text-decoration: none;
+    margin-bottom: 4px;
+  }
+
+  #tcc-{{ section.id }} .tcc-variant-count {
+    font-size: 0.88rem;
+    color: #666666;
+    margin: 0 0 6px;
+  }
+
+  #tcc-{{ section.id }} .tcc-price {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #000000;
+    margin: 0;
+  }
+</style>
+
+<script>
+  (function() {
+    const section = document.getElementById('tcc-{{ section.id }}');
+    if (!section) return;
+
+    const tabs = section.querySelectorAll('[data-tcc-tab]');
+    const panels = section.querySelectorAll('[data-tcc-panel]');
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const targetId = tab.getAttribute('data-tcc-tab');
+        tabs.forEach((t) => {
+          const isMatch = t.getAttribute('data-tcc-tab') === targetId;
+          t.classList.toggle('is-active', isMatch);
+          t.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        });
+        panels.forEach((p) => {
+          p.classList.toggle('is-active', p.getAttribute('data-tcc-panel') === targetId);
+        });
+      });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Collection Carousel",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "<h2>BESTSELLERS</h2>"
+    },
+    {
+      "type": "range",
+      "id": "products_limit",
+      "min": 4,
+      "max": 16,
+      "step": 1,
+      "label": "Max products per tab",
+      "default": 8
+    },
+    {
+      "type": "checkbox",
+      "id": "show_variant_count",
+      "label": "Show colour/variant count",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "variant_label",
+      "label": "Variant label (e.g. Colours, Shades)",
+      "default": "Colours"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 40
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection_tab",
+      "name": "Collection Tab",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "text",
+          "id": "tab_label",
+          "label": "Custom tab label (optional)",
+          "info": "Leave blank to use the collection's default title."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Tabbed Collection Carousel",
+      "blocks": [
+        { "type": "collection_tab" },
+        { "type": "collection_tab" },
+        { "type": "collection_tab" }
+      ]
+    }
+  ]
+}
+{% endschema %}
